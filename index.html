@@ -2,16 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#141920" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <title>13ft × 8ft Cedar Garden Workshop &amp; Office — Interactive 3D Walkthrough</title>
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181e26'/%3E%3Crect x='5' y='8' width='22' height='4' rx='1' fill='%23333942'/%3E%3Crect x='6' y='12' width='20' height='14' rx='1' fill='%23d48842'/%3E%3Crect x='11' y='14' width='10' height='12' fill='%23232930'/%3E%3Crect x='12.2' y='15.2' width='3.3' height='9.6' fill='%237aa5c4'/%3E%3Crect x='16.5' y='15.2' width='3.3' height='9.6' fill='%237aa5c4'/%3E%3C/svg%3E"
     />
-    <script type="module" crossorigin src="./assets/index-C6foE-xO.js"></script>
+    <script type="module" crossorigin src="./assets/index-B9xtwpz6.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-BuFwlrBO.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-DaTLYgst.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-D_BE9GVw.css">
   </head>
   <body>
     <div id="app">
@@ -67,19 +73,30 @@
         </div>
 
         <aside id="help-card" class="help-card collapsed">
-          <div class="help-section">
+          <div class="sheet-header mobile-only-flex">
+            <span class="size-title">Controls Guide</span>
+            <button id="btn-help-close" class="sheet-close-btn" type="button" aria-label="Close help">✕</button>
+          </div>
+          <div class="help-section desktop-help">
             <div class="help-heading">Walk &amp; Explore</div>
             <div class="help-row"><kbd>Tab</kbd><span>Switch Orbit / Walk mode</span></div>
             <div class="help-row"><kbd>W A S D</kbd><span>Walk garden &amp; step inside room</span></div>
             <div class="help-row"><kbd>Click / Drag</kbd><span>Look around (click locks in Walk)</span></div>
             <div class="help-row"><kbd>Shift</kbd><span>Walk faster</span></div>
           </div>
+          <div class="help-section touch-help">
+            <div class="help-heading">Touch Controls</div>
+            <div class="help-row"><kbd>Left Stick</kbd><span>Walk (push past edge to sprint)</span></div>
+            <div class="help-row"><kbd>Drag Screen</kbd><span>Look around while walking</span></div>
+            <div class="help-row"><kbd>Pinch / Drag</kbd><span>Zoom &amp; orbit in Orbit mode</span></div>
+            <div class="help-row"><kbd>Tap Door</kbd><span>Open / close French doors</span></div>
+          </div>
           <div class="help-section">
             <div class="help-heading">Workshop &amp; Seating</div>
-            <div class="help-row"><kbd>E / Click Door</kbd><span>Open / close French doors</span></div>
+            <div class="help-row"><kbd>E / Tap Door</kbd><span>Open / close French doors</span></div>
             <div class="help-row"><kbd>Drag Chair</kbd><span>Slide Chair 1 or 2 around desk</span></div>
             <div class="help-row"><kbd>R</kbd><span>Rotate selected chair 45°</span></div>
-            <div class="help-row"><kbd>F</kbd><span>Sit on nearest chair / beanbag</span></div>
+            <div class="help-row"><kbd>F / Tap Hint</kbd><span>Sit on nearest chair / beanbag</span></div>
             <div class="help-row"><kbd>M</kbd><span>Toggle 3D dimensions &amp; gaps</span></div>
             <div class="help-row"><kbd>B</kbd><span>Building, size &amp; timber/colour finishes</span></div>
             <div class="help-row"><kbd>1 – 8</kbd><span>Jump to camera viewpoints</span></div>
@@ -94,7 +111,7 @@
 
       <!-- Top-Right Interactive Controls -->
       <section class="hud-top-right" id="hud-top-right" aria-label="Scene controls">
-        <div class="control-group" role="group" aria-label="Navigation mode">
+        <div class="control-group mode-group" id="mode-group" role="group" aria-label="Navigation mode">
           <button id="btn-mode-orbit" class="seg-btn active" type="button" data-mode="orbit" title="Orbit camera (Tab)">
             Orbit
           </button>
@@ -103,7 +120,7 @@
           </button>
         </div>
 
-        <div class="control-group" role="group" aria-label="Lighting mood">
+        <div class="control-group mood-group" id="mood-group" role="group" aria-label="Lighting mood">
           <button class="seg-btn" type="button" data-mood="overcast" title="Soft UK overcast daylight">
             Overcast
           </button>
@@ -115,14 +132,16 @@
           </button>
         </div>
 
-        <div class="control-actions">
+        <div class="control-actions" id="control-actions">
           <button id="btn-doors" class="action-btn" type="button" title="Toggle French doors (E)">
             <span class="btn-indicator" id="doors-indicator"></span>
-            <span id="doors-label">Doors: Closed</span>
+            <span id="doors-label" class="label-desktop">Doors: Closed</span>
+            <span id="doors-label-mobile" class="label-mobile">Doors</span>
           </button>
           <button id="btn-dims" class="action-btn" type="button" title="Toggle 3D dimensions overlay (M)">
             <span class="btn-indicator" id="dims-indicator"></span>
-            <span id="dims-label">Dimensions</span>
+            <span id="dims-label" class="label-desktop">Dimensions</span>
+            <span class="label-mobile">Dims</span>
           </button>
           <button
             id="btn-size-toggle"
@@ -133,7 +152,8 @@
             aria-controls="size-panel"
           >
             <span class="btn-indicator" id="size-indicator"></span>
-            <span id="size-btn-label">Cedar: 13×8 ft ▾</span>
+            <span id="size-btn-label" class="label-desktop">Cedar: 13×8 ft ▾</span>
+            <span id="size-btn-label-mobile" class="label-mobile">Cedar 13×8▾</span>
           </button>
           <button
             id="btn-interior-toggle"
@@ -144,15 +164,20 @@
             aria-controls="interior-panel"
           >
             <span class="btn-indicator" id="interior-indicator"></span>
-            <span>Sit &amp; Chairs ▾</span>
+            <span class="label-desktop">Sit &amp; Chairs ▾</span>
+            <span class="label-mobile">Sit ▾</span>
           </button>
         </div>
 
         <!-- Collapsible Building Model, Size & Finish Popover -->
         <div id="size-panel" class="size-panel collapsed" aria-label="Building model, size and finish configurator">
+          <div class="sheet-grabber mobile-only-block" aria-hidden="true"></div>
           <div class="size-header">
             <span class="size-title">Building &amp; Finish</span>
-            <span class="size-area" id="size-area-readout">104 sq ft · 9.7 m²</span>
+            <div class="size-header-right">
+              <span class="size-area" id="size-area-readout">104 sq ft · 9.7 m²</span>
+              <button id="btn-size-close" class="sheet-close-btn mobile-only-flex" type="button" aria-label="Close panel">✕</button>
+            </div>
           </div>
 
           <!-- Building Model Switcher -->
@@ -369,6 +394,11 @@
 
         <!-- Collapsible Interior / Sit & Move Chairs Strip -->
         <div id="interior-panel" class="interior-panel collapsed" aria-label="Interior seating and chair controls">
+          <div class="sheet-grabber mobile-only-block" aria-hidden="true"></div>
+          <div class="sheet-header mobile-only-flex">
+            <span class="size-title">Sit &amp; Move Chairs</span>
+            <button id="btn-interior-close" class="sheet-close-btn" type="button" aria-label="Close seating panel">✕</button>
+          </div>
           <div class="panel-row">
             <span class="panel-label">Sit</span>
             <div class="panel-pills">
@@ -419,8 +449,29 @@
         </div>
       </section>
 
-      <!-- Dynamic Interaction Context Hint Pill -->
-      <div id="context-hint" class="context-hint hidden" role="status" aria-live="polite"></div>
+      <!-- Virtual Touch Thumb Joystick (visible in Walk Mode on touch/mobile) -->
+      <div id="touch-joystick" class="touch-joystick hidden" aria-label="Virtual walk joystick">
+        <div class="joystick-base" id="joystick-base">
+          <div class="joystick-ring" aria-hidden="true"></div>
+          <div class="joystick-arrows" aria-hidden="true">
+            <span class="joy-arrow up"></span>
+            <span class="joy-arrow right"></span>
+            <span class="joy-arrow down"></span>
+            <span class="joy-arrow left"></span>
+          </div>
+          <div class="joystick-knob" id="joystick-knob"></div>
+        </div>
+        <div class="joystick-caption" id="joystick-caption">Walk</div>
+      </div>
+
+      <!-- Floating Tappable Stand-Up Pill (visible while seated, especially helpful on mobile) -->
+      <button id="mobile-stand-btn" class="mobile-stand-btn hidden" type="button" aria-label="Stand back up">
+        <span class="stand-dot"></span>
+        <span>Stand Up</span>
+      </button>
+
+      <!-- Dynamic Interaction Context Hint Pill (tappable when near a seat!) -->
+      <button id="context-hint" class="context-hint hidden" type="button" role="status" aria-live="polite"></button>
 
       <!-- Bottom Camera Presets Dock -->
       <nav class="hud-bottom" id="hud-bottom" aria-label="Camera presets">
