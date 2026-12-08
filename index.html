@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>13ft × 8ft Cedar Garden Workshop &amp; Office — Interactive 3D Walkthrough</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181e26'/%3E%3Crect x='5' y='8' width='22' height='4' rx='1' fill='%23333942'/%3E%3Crect x='6' y='12' width='20' height='14' rx='1' fill='%23d48842'/%3E%3Crect x='11' y='14' width='10' height='12' fill='%23232930'/%3E%3Crect x='12.2' y='15.2' width='3.3' height='9.6' fill='%237aa5c4'/%3E%3Crect x='16.5' y='15.2' width='3.3' height='9.6' fill='%237aa5c4'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-C6foE-xO.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-BuFwlrBO.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DaTLYgst.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-container" aria-label="Interactive 3D garden and workshop walkthrough viewport"></div>
+      <div id="label-container" aria-hidden="true"></div>
+
+      <!-- Subtle Walk Mode center reticle -->
+      <div id="walk-reticle" class="hidden" aria-hidden="true"></div>
+
+      <!-- Loading Overlay -->
+      <div id="loading-overlay" role="status" aria-live="polite">
+        <div class="loading-card">
+          <div class="loading-spinner"></div>
+          <div class="loading-title">Loading 3D Garden &amp; Workshop</div>
+          <div class="loading-subtitle" id="loading-status">Fetching garden_scene.glb…</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="loading-bar"></div>
+          </div>
+          <div class="loading-percent" id="loading-percent">0%</div>
+        </div>
+      </div>
+
+      <!-- Error Banner -->
+      <div id="error-banner" class="hidden" role="alert">
+        <div class="error-icon">!</div>
+        <div class="error-body">
+          <div class="error-title">Unable to load 3D garden model</div>
+          <div class="error-message" id="error-message">
+            Waiting for exports/garden_scene.glb to be placed in web/public/garden_scene.glb.
+          </div>
+        </div>
+        <button id="btn-retry" class="hud-btn small" type="button">Retry</button>
+      </div>
+
+      <!-- Top-Left Title & Collapsible Help Card -->
+      <header class="hud-top-left" id="hud-top-left">
+        <div class="brand-pill">
+          <span class="brand-dot"></span>
+          <div class="brand-text">
+            <span class="brand-title" id="brand-title">Cedar Garden Workshop</span>
+            <span class="brand-meta" id="brand-meta">13 ft × 8 ft · 3D Printer · Office · Art Nook</span>
+          </div>
+          <button
+            id="btn-help-toggle"
+            class="icon-btn"
+            type="button"
+            title="Toggle controls guide (H)"
+            aria-expanded="false"
+            aria-controls="help-card"
+          >
+            ?
+          </button>
+        </div>
+
+        <aside id="help-card" class="help-card collapsed">
+          <div class="help-section">
+            <div class="help-heading">Walk &amp; Explore</div>
+            <div class="help-row"><kbd>Tab</kbd><span>Switch Orbit / Walk mode</span></div>
+            <div class="help-row"><kbd>W A S D</kbd><span>Walk garden &amp; step inside room</span></div>
+            <div class="help-row"><kbd>Click / Drag</kbd><span>Look around (click locks in Walk)</span></div>
+            <div class="help-row"><kbd>Shift</kbd><span>Walk faster</span></div>
+          </div>
+          <div class="help-section">
+            <div class="help-heading">Workshop &amp; Seating</div>
+            <div class="help-row"><kbd>E / Click Door</kbd><span>Open / close French doors</span></div>
+            <div class="help-row"><kbd>Drag Chair</kbd><span>Slide Chair 1 or 2 around desk</span></div>
+            <div class="help-row"><kbd>R</kbd><span>Rotate selected chair 45°</span></div>
+            <div class="help-row"><kbd>F</kbd><span>Sit on nearest chair / beanbag</span></div>
+            <div class="help-row"><kbd>M</kbd><span>Toggle 3D dimensions &amp; gaps</span></div>
+            <div class="help-row"><kbd>B</kbd><span>Building, size &amp; timber/colour finishes</span></div>
+            <div class="help-row"><kbd>1 – 8</kbd><span>Jump to camera viewpoints</span></div>
+          </div>
+        </aside>
+
+        <div id="walk-banner" class="walk-banner hidden">
+          <span class="walk-dot"></span>
+          <span id="walk-banner-text">Walk Mode · WASD to move · Click for mouse-look or drag · Walk up to doors to enter</span>
+        </div>
+      </header>
+
+      <!-- Top-Right Interactive Controls -->
+      <section class="hud-top-right" id="hud-top-right" aria-label="Scene controls">
+        <div class="control-group" role="group" aria-label="Navigation mode">
+          <button id="btn-mode-orbit" class="seg-btn active" type="button" data-mode="orbit" title="Orbit camera (Tab)">
+            Orbit
+          </button>
+          <button id="btn-mode-walk" class="seg-btn" type="button" data-mode="walk" title="First-person walk mode (Tab)">
+            Walk
+          </button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Lighting mood">
+          <button class="seg-btn" type="button" data-mood="overcast" title="Soft UK overcast daylight">
+            Overcast
+          </button>
+          <button class="seg-btn active" type="button" data-mood="sunny" title="Warm sunny afternoon">
+            Sunny
+          </button>
+          <button class="seg-btn" type="button" data-mood="evening" title="Twilight with warm interior lights">
+            Evening
+          </button>
+        </div>
+
+        <div class="control-actions">
+          <button id="btn-doors" class="action-btn" type="button" title="Toggle French doors (E)">
+            <span class="btn-indicator" id="doors-indicator"></span>
+            <span id="doors-label">Doors: Closed</span>
+          </button>
+          <button id="btn-dims" class="action-btn" type="button" title="Toggle 3D dimensions overlay (M)">
+            <span class="btn-indicator" id="dims-indicator"></span>
+            <span id="dims-label">Dimensions</span>
+          </button>
+          <button
+            id="btn-size-toggle"
+            class="action-btn"
+            type="button"
+            title="Switch building model or resize in feet (B)"
+            aria-expanded="false"
+            aria-controls="size-panel"
+          >
+            <span class="btn-indicator" id="size-indicator"></span>
+            <span id="size-btn-label">Cedar: 13×8 ft ▾</span>
+          </button>
+          <button
+            id="btn-interior-toggle"
+            class="action-btn"
+            type="button"
+            title="Sit at desk, beanbag, or move chairs"
+            aria-expanded="false"
+            aria-controls="interior-panel"
+          >
+            <span class="btn-indicator" id="interior-indicator"></span>
+            <span>Sit &amp; Chairs ▾</span>
+          </button>
+        </div>
+
+        <!-- Collapsible Building Model, Size & Finish Popover -->
+        <div id="size-panel" class="size-panel collapsed" aria-label="Building model, size and finish configurator">
+          <div class="size-header">
+            <span class="size-title">Building &amp; Finish</span>
+            <span class="size-area" id="size-area-readout">104 sq ft · 9.7 m²</span>
+          </div>
+
+          <!-- Building Model Switcher -->
+          <div class="model-switcher" role="group" aria-label="Building model">
+            <button class="model-tab active" type="button" data-building="cedar" title="Cedar Workshop (8–18 × 6–12 ft)">
+              Cedar
+            </button>
+            <button class="model-tab" type="button" data-building="tulip" title="Woodpecker The Tulip (pent corner studio, 8×8 & 10×10 ft)">
+              Tulip
+            </button>
+            <button class="model-tab" type="button" data-building="walnut" title="Woodpecker The Walnut (hipped corner summerhouse, 8×8, 9×9 & 10×10 ft)">
+              Walnut
+            </button>
+            <button class="model-tab" type="button" data-building="juniper" title="Woodpecker The Juniper (pent corner summerhouse with diamond finial, 8×8 & 9×9 ft)">
+              Juniper
+            </button>
+          </div>
+
+          <!-- Cedar Workshop Resizable Controls -->
+          <div id="cedar-size-controls" class="model-controls">
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="slider-length">Length (along right fence)</label>
+                <span class="slider-val" id="val-length">13 ft (3.96 m)</span>
+              </div>
+              <input id="slider-length" class="size-slider" type="range" min="8" max="18" step="0.5" value="13" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="slider-width">Width (along back fence)</label>
+                <span class="slider-val" id="val-width">8 ft (2.44 m)</span>
+              </div>
+              <input id="slider-width" class="size-slider" type="range" min="6" max="12" step="0.5" value="8" />
+            </div>
+
+            <div class="size-chips" role="group" aria-label="Quick Cedar size presets">
+              <button class="mini-btn size-chip" type="button" data-size="8x8">8×8</button>
+              <button class="mini-btn size-chip" type="button" data-size="10x8">10×8</button>
+              <button class="mini-btn size-chip active" type="button" data-size="13x8">13×8</button>
+              <button class="mini-btn size-chip" type="button" data-size="14x8">14×8</button>
+              <button class="mini-btn size-chip" type="button" data-size="15x8">15×8</button>
+              <button class="mini-btn size-chip" type="button" data-size="15x10">15×10</button>
+            </div>
+          </div>
+
+          <!-- Woodpecker "The Tulip" 8x8 & 10x10 Corner Controls -->
+          <div id="tulip-size-controls" class="model-controls hidden">
+            <div class="tulip-subtitle" id="tulip-subtitle">
+              5-sided corner studio · 45° French doors · Timber or uPVC cladding
+            </div>
+            <div class="tulip-size-grid" role="group" aria-label="Woodpecker Tulip corner size">
+              <button class="tulip-size-btn active" type="button" data-tulip-size="8">
+                <span class="tulip-btn-main">8 × 8 ft</span>
+                <span class="tulip-btn-sub">2.44 × 2.44 m · 55 sq ft</span>
+              </button>
+              <button class="tulip-size-btn" type="button" data-tulip-size="10">
+                <span class="tulip-btn-main">10 × 10 ft</span>
+                <span class="tulip-btn-sub">3.05 × 3.05 m · 87 sq ft</span>
+              </button>
+            </div>
+            <div id="tulip-load-note" class="tulip-note hidden">Loading Woodpecker Tulip model…</div>
+          </div>
+
+          <!-- Woodpecker "The Walnut" 8x8, 9x9 & 10x10 Corner Summerhouse Controls -->
+          <div id="walnut-size-controls" class="model-controls hidden">
+            <div class="tulip-subtitle" id="walnut-subtitle">
+              Pyramidal hipped felt roof · 45° timber French doors · NE corner
+            </div>
+            <div class="walnut-size-grid" role="group" aria-label="Woodpecker Walnut corner size">
+              <button class="tulip-size-btn" type="button" data-walnut-size="8">
+                <span class="tulip-btn-main">8 × 8 ft</span>
+                <span class="tulip-btn-sub">55 sq ft</span>
+              </button>
+              <button class="tulip-size-btn active" type="button" data-walnut-size="9">
+                <span class="tulip-btn-main">9 × 9 ft</span>
+                <span class="tulip-btn-sub">70 sq ft</span>
+              </button>
+              <button class="tulip-size-btn" type="button" data-walnut-size="10">
+                <span class="tulip-btn-main">10 × 10 ft</span>
+                <span class="tulip-btn-sub">87 sq ft</span>
+              </button>
+            </div>
+            <div id="walnut-load-note" class="tulip-note hidden">Loading Woodpecker Walnut model…</div>
+          </div>
+
+          <!-- Woodpecker "The Juniper" 8x8 & 9x9 Pent Corner Summerhouse Controls -->
+          <div id="juniper-size-controls" class="model-controls hidden">
+            <div class="tulip-subtitle" id="juniper-subtitle">
+              Pent roof · carved diamond finial · full-glazed 45° timber doors
+            </div>
+            <div class="tulip-size-grid" role="group" aria-label="Woodpecker Juniper corner size">
+              <button class="tulip-size-btn" type="button" data-juniper-size="8">
+                <span class="tulip-btn-main">8 × 8 ft</span>
+                <span class="tulip-btn-sub">2.44 × 2.44 m · 55 sq ft</span>
+              </button>
+              <button class="tulip-size-btn active" type="button" data-juniper-size="9">
+                <span class="tulip-btn-main">9 × 9 ft</span>
+                <span class="tulip-btn-sub">2.74 × 2.74 m · 70 sq ft</span>
+              </button>
+            </div>
+            <div id="juniper-load-note" class="tulip-note hidden">Loading Woodpecker Juniper model…</div>
+          </div>
+
+          <!-- Cladding Finish, Colour Swatches, Frames & Fascia Trim -->
+          <div id="finish-section" class="finish-section" aria-label="Cladding finish and colour options">
+            <div class="finish-header">
+              <span class="finish-heading">Cladding Finish</span>
+              <span class="finish-active-name" id="finish-active-name">Natural Cedar · Timber</span>
+            </div>
+
+            <div class="swatch-groups">
+              <div class="swatch-group">
+                <span class="swatch-group-label" id="swatch-timber-label">Timber</span>
+                <div class="swatch-row" id="swatch-row-timber" role="group" aria-label="Natural timber stains"></div>
+              </div>
+              <div class="swatch-group">
+                <span class="swatch-group-label" id="swatch-upvc-label">uPVC</span>
+                <div class="swatch-row" id="swatch-row-upvc" role="group" aria-label="Modern uPVC colours"></div>
+              </div>
+            </div>
+
+            <div class="trim-controls">
+              <div class="trim-row">
+                <span class="trim-label">Frames</span>
+                <div class="trim-pills" role="group" aria-label="Door and window frame colour">
+                  <button class="mini-btn hidden" type="button" data-frames="timber" id="btn-frames-timber">Timber</button>
+                  <button class="mini-btn active" type="button" data-frames="anthracite">Anthracite</button>
+                  <button class="mini-btn" type="button" data-frames="white">White uPVC</button>
+                </div>
+              </div>
+              <div class="trim-row">
+                <span class="trim-label">Fascia &amp; Trim</span>
+                <div class="trim-pills" role="group" aria-label="Roof fascia and corner trim material">
+                  <button class="mini-btn active" type="button" data-trim="auto" title="Timber for wood finishes, Anthracite for uPVC">Auto</button>
+                  <button class="mini-btn" type="button" data-trim="timber">Timber</button>
+                  <button class="mini-btn" type="button" data-trim="anthracite">Anthracite</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Adjustable Back & Right Fence Gap (0–100 cm in 10 cm increments) -->
+          <div id="fence-gap-section" class="gap-section" aria-label="Adjustable fence gap">
+            <div class="finish-header">
+              <span class="finish-heading">Fence Gap</span>
+              <button
+                id="btn-gap-linked"
+                class="mini-btn active gap-link-btn"
+                type="button"
+                title="Toggle linked Back & Right fence gaps vs independent sliders"
+              >
+                Linked
+              </button>
+            </div>
+
+            <div id="gap-linked-row" class="slider-group">
+              <div class="slider-label-row">
+                <label for="slider-gap-both">Back &amp; Right fences</label>
+                <span class="slider-val" id="val-gap-both">30 cm</span>
+              </div>
+              <input id="slider-gap-both" class="size-slider" type="range" min="0" max="100" step="10" value="30" />
+            </div>
+
+            <div id="gap-split-rows" class="gap-split-rows hidden">
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <label for="slider-gap-back">Back fence gap</label>
+                  <span class="slider-val" id="val-gap-back">30 cm</span>
+                </div>
+                <input id="slider-gap-back" class="size-slider" type="range" min="0" max="100" step="10" value="30" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <label for="slider-gap-right">Right fence gap</label>
+                  <span class="slider-val" id="val-gap-right">30 cm</span>
+                </div>
+                <input id="slider-gap-right" class="size-slider" type="range" min="0" max="100" step="10" value="30" />
+              </div>
+            </div>
+
+            <div class="gap-chips" role="group" aria-label="Quick fence gap presets">
+              <button class="mini-btn gap-chip" type="button" data-gap-cm="10">10 cm</button>
+              <button class="mini-btn gap-chip active" type="button" data-gap-cm="30">30 cm</button>
+              <button class="mini-btn gap-chip" type="button" data-gap-cm="50">50 cm</button>
+              <button class="mini-btn gap-chip" type="button" data-gap-cm="80">80 cm</button>
+              <button class="mini-btn gap-chip" type="button" data-gap-cm="100">1.0 m</button>
+            </div>
+          </div>
+
+          <div class="clearance-grid">
+            <div class="clearance-row">
+              <span class="clearance-name">Fence gaps</span>
+              <span class="clearance-pill status-ok" id="clr-fence">Back 30 cm · Right 30 cm</span>
+            </div>
+            <div class="clearance-row">
+              <span class="clearance-name">Palm (3.30 m)</span>
+              <span class="clearance-pill status-ok" id="clr-palm">+44 cm clear</span>
+            </div>
+            <div class="clearance-row">
+              <span class="clearance-name">Camellia bush</span>
+              <span class="clearance-pill status-ok" id="clr-camellia">+41 cm clear</span>
+            </div>
+            <div class="clearance-row">
+              <span class="clearance-name">Trampoline gap</span>
+              <span class="clearance-pill status-ok" id="clr-trampoline">1.55 m grass</span>
+            </div>
+          </div>
+
+          <div class="size-footer">
+            <button id="btn-size-reset" class="mini-btn reset-btn" type="button">Reset (Cedar 13×8 ft)</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Interior / Sit & Move Chairs Strip -->
+        <div id="interior-panel" class="interior-panel collapsed" aria-label="Interior seating and chair controls">
+          <div class="panel-row">
+            <span class="panel-label">Sit</span>
+            <div class="panel-pills">
+              <button class="mini-btn" type="button" data-sit="chair1" title="Sit on Chair 1 at its current position (F)">
+                Chair 1
+              </button>
+              <button class="mini-btn" type="button" data-sit="chair2" title="Sit on Chair 2 at its current position (F)">
+                Chair 2
+              </button>
+              <button class="mini-btn" type="button" data-sit="beanbag" title="Relax on the cozy beanbag (F)">
+                Beanbag
+              </button>
+              <button id="btn-stand-up" class="mini-btn stand hidden" type="button" title="Stand back up (Esc / WASD)">
+                Stand Up
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-row">
+            <span class="panel-label">Move</span>
+            <div class="panel-pills">
+              <button id="btn-move-chairs" class="mini-btn" type="button" title="Toggle drag mode to slide chairs freely">
+                Move Chairs
+              </button>
+              <button id="btn-rotate-chair" class="mini-btn" type="button" title="Rotate selected chair 45° (R)">
+                Rotate (R)
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-row">
+            <span class="panel-label">Slide</span>
+            <div class="panel-pills">
+              <button class="mini-btn active" type="button" data-select-chair="chair1" title="Select Chair 1">C1</button>
+              <button class="mini-btn" type="button" data-select-chair="chair2" title="Select Chair 2">C2</button>
+              <span class="panel-sep">→</span>
+              <button class="mini-btn" type="button" data-station="laptop" title="Slide selected chair to Laptop">
+                Laptop
+              </button>
+              <button class="mini-btn" type="button" data-station="bench" title="Slide selected chair to Woodworking Bench">
+                Tools
+              </button>
+              <button class="mini-btn" type="button" data-station="printer" title="Slide selected chair to 3D Printer">
+                3D Printer
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dynamic Interaction Context Hint Pill -->
+      <div id="context-hint" class="context-hint hidden" role="status" aria-live="polite"></div>
+
+      <!-- Bottom Camera Presets Dock -->
+      <nav class="hud-bottom" id="hud-bottom" aria-label="Camera presets">
+        <div class="preset-dock" id="preset-dock">
+          <!-- Populated dynamically from CAMERA_PRESETS -->
+        </div>
+      </nav>
+    </div>
+
+  </body>
+</html>
